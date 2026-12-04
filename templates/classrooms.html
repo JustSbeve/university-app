@@ -1,0 +1,37 @@
+{{define "title"}}Аудитории{{end}}
+
+{{define "content"}}
+<div class="head">
+    <h1>Аудитории</h1>
+    <a href="/admin/classrooms/new" class="button">+ Добавить</a>
+</div>
+<p><a href="/admin">← Админ-панель</a></p>
+
+{{if .Classrooms}}
+<table>
+    <thead>
+        <tr><th>Корпус</th><th>Номер</th><th>Вместимость</th><th>Тип</th><th></th></tr>
+    </thead>
+    <tbody>
+    {{range .Classrooms}}
+        <tr>
+            <td>{{.Building}}</td>
+            <td>{{.Number}}</td>
+            <td>{{.Capacity}}</td>
+            <td>{{.Type}}</td>
+            <td class="actions">
+                <a href="/admin/classrooms/edit?id={{.ID}}">Изменить</a>
+                <form method="post" action="/admin/classrooms/delete" class="inline"
+                      onsubmit="return confirm('Удалить аудиторию? Её лекции тоже будут удалены.')">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit" class="danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>Аудиторий пока нет.</p>
+{{end}}
+{{end}}

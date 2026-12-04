@@ -28,3 +28,52 @@ footer { text-align: center; padding: 16px; color: #888; font-size: 14px; }
     text-align: center;
 }
 .card .num { font-size: 36px; font-weight: bold; color: #1f3a5f; }
+.spacer { flex: 1; }
+.who { color: #cfe0f5; }
+form.inline { display: inline; margin: 0; }
+button.link {
+    background: none; border: none; color: #fff; cursor: pointer;
+    font: inherit; padding: 0;
+}
+button.link:hover { text-decoration: underline; }
+
+.form { display: flex; flex-direction: column; gap: 14px; max-width: 360px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.form input {
+    padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px;
+}
+button[type=submit] {
+    background: #1f3a5f; color: #fff; border: none; border-radius: 6px;
+    padding: 10px 16px; font-size: 15px; cursor: pointer;
+}
+button[type=submit]:hover { background: #2b4f82; }
+.error {
+    background: #fde8e8; color: #a12; border: 1px solid #f3b4b4;
+    padding: 10px 14px; border-radius: 6px; max-width: 360px;
+}
+.head { display: flex; justify-content: space-between; align-items: center; }
+a.button {
+    background: #1f3a5f; color: #fff; text-decoration: none;
+    padding: 8px 14px; border-radius: 6px;
+}
+a.button:hover { background: #2b4f82; }
+
+table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eceff3; }
+th { background: #eef2f7; font-size: 14px; }
+td.actions { display: flex; gap: 14px; align-items: center; justify-content: flex-end; }
+
+button.danger {
+    background: none; border: none; color: #b3261e; cursor: pointer;
+    font: inherit; padding: 0;
+}
+button.danger:hover { text-decoration: underline; }
+
+.form select {
+    padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px;
+}
+a.linkcard { text-decoration: none; color: inherit; }
+a.linkcard:hover { box-shadow: 0 2px 8px rgba(0,0,0,.2); }

@@ -1,0 +1,28 @@
+{{define "title"}}{{if .Editing}}Редактирование аудитории{{else}}Новая аудитория{{end}}{{end}}
+
+{{define "content"}}
+<h1>{{if .Editing}}Редактирование аудитории{{else}}Новая аудитория{{end}}</h1>
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<form method="post"
+      action="{{if .Editing}}/admin/classrooms/edit?id={{.C.ID}}{{else}}/admin/classrooms/new{{end}}"
+      class="form">
+    <label>Корпус
+        <input type="text" name="building" value="{{.C.Building}}" required autofocus>
+    </label>
+    <label>Номер
+        <input type="text" name="number" value="{{.C.Number}}" required>
+    </label>
+    <label>Вместимость
+        <input type="number" name="capacity" min="1" value="{{if .C.Capacity}}{{.C.Capacity}}{{end}}" required>
+    </label>
+    <label>Тип
+        <select name="type" required>
+            {{range .Types}}
+            <option value="{{.}}" {{if eq . $.C.Type}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </label>
+    <button type="submit">Сохранить</button>
+</form>
+<p><a href="/admin/classrooms">← К списку</a></p>
+{{end}}
