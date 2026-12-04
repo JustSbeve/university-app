@@ -1,6 +1,9 @@
 package models
 
-import "database/sql"
+import (
+	"database/sql"
+	"errors"
+)
 
 type Lecture struct {
 	ID          int64
@@ -64,4 +67,93 @@ func (r *LectureRepo) Delete(id int64) error {
 		return err
 	}
 	return checkAffected(res)
+}
+
+var (
+	ErrAlreadyEnrolled = errors.New("вы уже записаны на эту лекцию")
+	ErrLectureFull     = errors.New("мест больше нет")
+	ErrTimeConflict    = errors.New("у вас уже есть лекция в это время")
+)
+
+// Enroll записывает студента на лекцию с проверками
+func (r *LectureRepo) Enroll(lectureID, studentID int64) error {
+	tx, err := r.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	var date string
+	var lectNumber, capacity, enrolled int
+	err = tx.QueryRow(`
+		SELECT l.date, l.lect_number, c.capacity,
+		       (SELECT COUNT(*) FROM lecture_students WHERE lecture_id = l.id)
+		FROM lectures l JOIN classrooms c ON c.id = l.classroom_id
+		WHERE l.id = ?`, lectureID).Scan(&date, &lectNumber, &capacity, &enrolled)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+
+	var n int
+	if err := tx.QueryRow(
+		`SELECT COUNT(*) FROM lecture_students WHERE lecture_id = ? AND student_id = ?`,
+		lectureID, studentID).Scan(&n); err != nil {
+		return err
+	}
+	if n > 0 {
+		return ErrAlreadyEnrolled
+	}
+
+	if enrolled >= capacity {
+		return ErrLectureFull
+	}
+
+	if err := tx.QueryRow(`
+		SELECT COUNT(*) FROM lecture_students ls
+		JOIN lectures l ON l.id = ls.lecture_id
+		WHERE ls.student_id = ? AND l.date = ? AND l.lect_number = ?`,
+		studentID, date, lectNumber).Scan(&n); err != nil {
+		return err
+	}
+	if n > 0 {
+		return ErrTimeConflict
+	}
+
+	if _, err := tx.Exec(
+		`INSERT INTO lecture_students (lecture_id, student_id) VALUES (?, ?)`,
+		lectureID, studentID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// Cancel отменяет запись студента на лекцию
+func (r *LectureRepo) Cancel(lectureID, studentID int64) error {
+	_, err := r.DB.Exec(
+		`DELETE FROM lecture_students WHERE lecture_id = ? AND student_id = ?`,
+		lectureID, studentID)
+	return err
+}
+
+// EnrolledSet возвращает множество id лекций, на которые записан студент
+func (r *LectureRepo) EnrolledSet(studentID int64) (map[int64]bool, error) {
+	rows, err := r.DB.Query(
+		`SELECT lecture_id FROM lecture_students WHERE student_id = ?`, studentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	set := map[int64]bool{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		set[id] = true
+	}
+	return set, rows.Err()
 }

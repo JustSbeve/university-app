@@ -61,6 +61,8 @@ func (a *App) Routes(staticFS fs.FS) http.Handler {
 	mux.HandleFunc("/lectures", a.requireLogin(a.lecturesList))
 	mux.HandleFunc("/admin/lectures/new", a.requireAdmin(a.lectureForm))
 	mux.HandleFunc("/admin/lectures/delete", a.requireAdmin(a.lectureDelete))
+	mux.HandleFunc("/lectures/enroll", a.requireLogin(a.lectureEnroll))
+	mux.HandleFunc("/lectures/cancel", a.requireLogin(a.lectureCancel))
 	return mux
 }
 

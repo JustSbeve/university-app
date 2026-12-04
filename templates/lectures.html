@@ -6,12 +6,16 @@
     {{if .IsAdmin}}<a href="/admin/lectures/new" class="button">+ Добавить лекцию</a>{{end}}
 </div>
 
+{{if .Notice}}<p class="ok">{{.Notice}}</p>{{end}}
+{{if .NoticeErr}}<p class="error">{{.NoticeErr}}</p>{{end}}
+
 {{if .Lectures}}
 <table>
     <thead>
         <tr>
             <th>Дата</th><th>Пара</th><th>Предмет</th><th>Преподаватель</th>
-            <th>Аудитория</th><th>Записано / мест</th>{{if .IsAdmin}}<th></th>{{end}}
+            <th>Аудитория</th><th>Записано / мест</th>
+            {{if or .IsAdmin .IsStudent}}<th></th>{{end}}
         </tr>
     </thead>
     <tbody>
@@ -23,6 +27,21 @@
             <td>{{.Teacher}}</td>
             <td>{{.Building}}, {{.Room}}</td>
             <td>{{.Enrolled}} / {{.Capacity}}</td>
+            {{if $.IsStudent}}
+            <td class="actions">
+                {{if index $.Enrolled .ID}}
+                <form method="post" action="/lectures/cancel" class="inline">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit" class="danger">Отменить запись</button>
+                </form>
+                {{else}}
+                <form method="post" action="/lectures/enroll" class="inline">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit" class="link-blue">Записаться</button>
+                </form>
+                {{end}}
+            </td>
+            {{end}}
             {{if $.IsAdmin}}
             <td class="actions">
                 <form method="post" action="/admin/lectures/delete" class="inline"

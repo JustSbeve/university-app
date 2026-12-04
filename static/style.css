@@ -77,3 +77,12 @@ button.danger:hover { text-decoration: underline; }
 }
 a.linkcard { text-decoration: none; color: inherit; }
 a.linkcard:hover { box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.ok {
+    background: #e6f4ea; color: #1e6b34; border: 1px solid #b7dfc3;
+    padding: 10px 14px; border-radius: 6px;
+}
+button.link-blue {
+    background: none; border: none; color: #1f5fbf; cursor: pointer;
+    font: inherit; padding: 0;
+}
+button.link-blue:hover { text-decoration: underline; }
