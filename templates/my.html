@@ -1,0 +1,33 @@
+{{define "title"}}Моё расписание{{end}}
+
+{{define "content"}}
+<h1>Моё расписание</h1>
+
+{{if .Lectures}}
+<table>
+    <thead>
+        <tr><th>Дата</th><th>Пара</th><th>Предмет</th><th>Преподаватель</th><th>Аудитория</th><th></th></tr>
+    </thead>
+    <tbody>
+    {{range .Lectures}}
+        <tr>
+            <td>{{.Date}}</td>
+            <td>{{.LectNumber}}</td>
+            <td>{{.Subject}}</td>
+            <td>{{.Teacher}}</td>
+            <td>{{.Building}}, {{.Room}}</td>
+            <td class="actions">
+                <form method="post" action="/lectures/cancel" class="inline">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <input type="hidden" name="back" value="my">
+                    <button type="submit" class="danger">Отменить запись</button>
+                </form>
+            </td>
+        </tr>
+    {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>Вы пока не записаны ни на одну лекцию. <a href="/lectures">Открыть расписание</a></p>
+{{end}}
+{{end}}

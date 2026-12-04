@@ -12,6 +12,7 @@
         <nav>
             <a href="/" class="brand">Университет</a>
             {{if .User}}<a href="/lectures">Расписание</a>{{end}}
+            {{if .User}}{{if eq .User.Role "client"}}<a href="/my">Моё расписание</a>{{end}}{{end}}           
             <span class="spacer"></span>
             {{if .User}}
             {{if eq .User.Role "admin"}}<a href="/admin">Админ-панель</a>{{end}}

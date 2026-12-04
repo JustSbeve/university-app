@@ -157,3 +157,31 @@ func (r *LectureRepo) EnrolledSet(studentID int64) (map[int64]bool, error) {
 	}
 	return set, rows.Err()
 }
+
+// ListForStudent возвращает лекции, на которые записан студент.
+func (r *LectureRepo) ListForStudent(studentID int64) ([]Lecture, error) {
+	rows, err := r.DB.Query(`
+		SELECT l.id, l.classroom_id, l.subject, l.teacher, l.date, l.lect_number,
+		       c.building, c.number, c.capacity,
+		       (SELECT COUNT(*) FROM lecture_students x WHERE x.lecture_id = l.id)
+		FROM lecture_students ls
+		JOIN lectures l ON l.id = ls.lecture_id
+		JOIN classrooms c ON c.id = l.classroom_id
+		WHERE ls.student_id = ?
+		ORDER BY l.date, l.lect_number`, studentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var list []Lecture
+	for rows.Next() {
+		var l Lecture
+		if err := rows.Scan(&l.ID, &l.ClassroomID, &l.Subject, &l.Teacher, &l.Date, &l.LectNumber,
+			&l.Building, &l.Room, &l.Capacity, &l.Enrolled); err != nil {
+			return nil, err
+		}
+		list = append(list, l)
+	}
+	return list, rows.Err()
+}

@@ -135,6 +135,10 @@ func (a *App) enrollAction(w http.ResponseWriter, r *http.Request, enroll bool) 
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
+		if r.FormValue("back") == "my" {
+			http.Redirect(w, r, "/my", http.StatusSeeOther)
+			return
+		}
 		redirect("msg", "Запись отменена")
 		return
 	}
@@ -152,4 +156,19 @@ func (a *App) enrollAction(w http.ResponseWriter, r *http.Request, enroll bool) 
 	default:
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
+}
+
+// myLectures показывает расписание текущего студента.
+func (a *App) myLectures(w http.ResponseWriter, r *http.Request) {
+	u := a.currentUser(r)
+	if u == nil || u.Role != "client" || !u.StudentID.Valid {
+		a.forbidden(w, r)
+		return
+	}
+	list, err := a.Lectures.ListForStudent(u.StudentID.Int64)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	a.render(w, r, "my", map[string]any{"Lectures": list})
 }
