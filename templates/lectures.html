@@ -1,0 +1,42 @@
+{{define "title"}}Расписание{{end}}
+
+{{define "content"}}
+<div class="head">
+    <h1>Расписание лекций</h1>
+    {{if .IsAdmin}}<a href="/admin/lectures/new" class="button">+ Добавить лекцию</a>{{end}}
+</div>
+
+{{if .Lectures}}
+<table>
+    <thead>
+        <tr>
+            <th>Дата</th><th>Пара</th><th>Предмет</th><th>Преподаватель</th>
+            <th>Аудитория</th><th>Записано / мест</th>{{if .IsAdmin}}<th></th>{{end}}
+        </tr>
+    </thead>
+    <tbody>
+    {{range .Lectures}}
+        <tr>
+            <td>{{.Date}}</td>
+            <td>{{.LectNumber}}</td>
+            <td>{{.Subject}}</td>
+            <td>{{.Teacher}}</td>
+            <td>{{.Building}}, {{.Room}}</td>
+            <td>{{.Enrolled}} / {{.Capacity}}</td>
+            {{if $.IsAdmin}}
+            <td class="actions">
+                <form method="post" action="/admin/lectures/delete" class="inline"
+                      onsubmit="return confirm('Удалить лекцию? Записи студентов тоже будут удалены.')">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit" class="danger">Удалить</button>
+                </form>
+            </td>
+            {{end}}
+        </tr>
+    {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>Лекций пока нет.</p>
+{{end}}
+{{end}}

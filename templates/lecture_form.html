@@ -1,0 +1,40 @@
+{{define "title"}}Новая лекция{{end}}
+
+{{define "content"}}
+<h1>Новая лекция</h1>
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+
+{{if .Classrooms}}
+<form method="post" action="/admin/lectures/new" class="form">
+    <label>Аудитория
+        <select name="classroom_id" required>
+            {{range .Classrooms}}
+            <option value="{{.ID}}" {{if eq .ID $.L.ClassroomID}}selected{{end}}>
+                {{.Building}}, {{.Number}} (мест: {{.Capacity}})
+            </option>
+            {{end}}
+        </select>
+    </label>
+    <label>Предмет
+        <input type="text" name="subject" value="{{.L.Subject}}" required autofocus>
+    </label>
+    <label>Преподаватель
+        <input type="text" name="teacher" value="{{.L.Teacher}}" required>
+    </label>
+    <label>Дата
+        <input type="date" name="date" value="{{.L.Date}}" required>
+    </label>
+    <label>Номер пары
+        <select name="lect_number" required>
+            {{range .Slots}}
+            <option value="{{.}}" {{if eq . $.L.LectNumber}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </label>
+    <button type="submit">Сохранить</button>
+</form>
+{{else}}
+<p>Сначала <a href="/admin/classrooms/new">добавьте аудиторию</a>.</p>
+{{end}}
+<p><a href="/lectures">← К расписанию</a></p>
+{{end}}

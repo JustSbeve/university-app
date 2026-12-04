@@ -17,6 +17,7 @@ type App struct {
 	Users      *models.UserRepo
 	Sessions   *auth.Store
 	pages      map[string]*template.Template
+	Lectures   *models.LectureRepo
 }
 
 // New собирает приложение. tmplFS должен содержать папку templates/.
@@ -27,9 +28,10 @@ func New(conn *sql.DB, tmplFS fs.FS) (*App, error) {
 		Users:      &models.UserRepo{DB: conn},
 		Sessions:   &auth.Store{DB: conn},
 		pages:      make(map[string]*template.Template),
+		Lectures:   &models.LectureRepo{DB: conn},
 	}
 
-	for _, name := range []string{"index", "login", "register", "admin", "forbidden", "classrooms", "classroom_form", "students", "student_form"} {
+	for _, name := range []string{"index", "login", "register", "admin", "forbidden", "classrooms", "classroom_form", "students", "student_form", "lectures", "lecture_form"} {
 		t, err := template.ParseFS(tmplFS, "templates/layout.html", "templates/"+name+".html")
 		if err != nil {
 			return nil, err
@@ -56,6 +58,9 @@ func (a *App) Routes(staticFS fs.FS) http.Handler {
 	mux.HandleFunc("/admin/students/new", a.requireAdmin(a.studentForm))
 	mux.HandleFunc("/admin/students/edit", a.requireAdmin(a.studentForm))
 	mux.HandleFunc("/admin/students/delete", a.requireAdmin(a.studentDelete))
+	mux.HandleFunc("/lectures", a.requireLogin(a.lecturesList))
+	mux.HandleFunc("/admin/lectures/new", a.requireAdmin(a.lectureForm))
+	mux.HandleFunc("/admin/lectures/delete", a.requireAdmin(a.lectureDelete))
 	return mux
 }
 
