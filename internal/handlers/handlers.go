@@ -29,7 +29,7 @@ func New(conn *sql.DB, tmplFS fs.FS) (*App, error) {
 		pages:      make(map[string]*template.Template),
 	}
 
-	for _, name := range []string{"index", "login", "register"} {
+	for _, name := range []string{"index", "login", "register", "admin", "forbidden"} {
 		t, err := template.ParseFS(tmplFS, "templates/layout.html", "templates/"+name+".html")
 		if err != nil {
 			return nil, err
@@ -47,6 +47,7 @@ func (a *App) Routes(staticFS fs.FS) http.Handler {
 	mux.HandleFunc("/register", a.register)
 	mux.HandleFunc("/logout", a.logout)
 	mux.HandleFunc("/", a.index)
+	mux.HandleFunc("/admin", a.requireAdmin(a.admin))
 	return mux
 }
 

@@ -1,0 +1,16 @@
+{{define "title"}}Админ-панель{{end}}
+
+{{define "content"}}
+<h1>Админ-панель</h1>
+<p>Здесь будет управление студентами и аудиториями.</p>
+<div class="cards">
+    <div class="card">
+        <div class="num">{{.StudentsCount}}</div>
+        <div>студентов</div>
+    </div>
+    <div class="card">
+        <div class="num">{{.ClassroomsCount}}</div>
+        <div>аудиторий</div>
+    </div>
+</div>
+{{end}}
