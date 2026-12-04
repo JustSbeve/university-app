@@ -1,7 +1,17 @@
 package main
 
-import "fmt"
+import (
+	"log"
+
+	"university-app/internal/db"
+)
 
 func main() {
-	fmt.Println("university-app")
+	conn, err := db.Open("university.db")
+	if err != nil {
+		log.Fatal("не удалось открыть БД: ", err)
+	}
+	defer conn.Close()
+
+	log.Println("бд сделана")
 }
