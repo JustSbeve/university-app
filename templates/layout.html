@@ -11,6 +11,16 @@
     <header>
         <nav>
             <a href="/" class="brand">Университет</a>
+            <span class="spacer"></span>
+            {{if .User}}
+                <span class="who">{{.User.Login}} ({{.User.Role}})</span>
+                <form method="post" action="/logout" class="inline">
+                    <button type="submit" class="link">Выйти</button>
+                </form>
+            {{else}}
+                <a href="/login">Вход</a>
+                <a href="/register">Регистрация</a>
+            {{end}}
         </nav>
     </header>
     <main>

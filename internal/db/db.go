@@ -68,4 +68,10 @@ CREATE TABLE IF NOT EXISTS lecture_students (
 	student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
 	PRIMARY KEY (lecture_id, student_id)
 );
+
+CREATE TABLE IF NOT EXISTS sessions (
+	token      TEXT PRIMARY KEY,
+	user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	expires_at INTEGER NOT NULL
+);
 `
