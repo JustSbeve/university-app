@@ -1,0 +1,36 @@
+{{define "title"}}Студенты{{end}}
+
+{{define "content"}}
+<div class="head">
+    <h1>Студенты</h1>
+    <a href="/admin/students/new" class="button">+ Добавить</a>
+</div>
+<p><a href="/admin">← Админ-панель</a></p>
+
+{{if .Students}}
+<table>
+    <thead>
+        <tr><th>ФИО</th><th>Группа</th><th>Email</th><th></th></tr>
+    </thead>
+    <tbody>
+    {{range .Students}}
+        <tr>
+            <td>{{.FullName}}</td>
+            <td>{{.GroupName}}</td>
+            <td>{{.Email}}</td>
+            <td class="actions">
+                <a href="/admin/students/edit?id={{.ID}}">Изменить</a>
+                <form method="post" action="/admin/students/delete" class="inline"
+                      onsubmit="return confirm('Удалить студента? Его учётная запись и записи на лекции тоже будут удалены.')">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit" class="danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>Студентов пока нет.</p>
+{{end}}
+{{end}}

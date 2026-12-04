@@ -1,0 +1,21 @@
+{{define "title"}}{{if .Editing}}Редактирование студента{{else}}Новый студент{{end}}{{end}}
+
+{{define "content"}}
+<h1>{{if .Editing}}Редактирование студента{{else}}Новый студент{{end}}</h1>
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<form method="post"
+      action="{{if .Editing}}/admin/students/edit?id={{.S.ID}}{{else}}/admin/students/new{{end}}"
+      class="form">
+    <label>ФИО
+        <input type="text" name="full_name" value="{{.S.FullName}}" required autofocus>
+    </label>
+    <label>Группа
+        <input type="text" name="group_name" value="{{.S.GroupName}}" required>
+    </label>
+    <label>Email
+        <input type="email" name="email" value="{{.S.Email}}" required>
+    </label>
+    <button type="submit">Сохранить</button>
+</form>
+<p><a href="/admin/students">← К списку</a></p>
+{{end}}

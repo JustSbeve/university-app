@@ -73,10 +73,23 @@ func (r *StudentRepo) Update(s *Student) error {
 	return checkAffected(res)
 }
 
+// Delete удаляет студента вместе с его учётной записью клиента.
 func (r *StudentRepo) Delete(id int64) error {
-	res, err := r.DB.Exec(`DELETE FROM students WHERE id = ?`, id)
+	tx, err := r.DB.Begin()
 	if err != nil {
 		return err
 	}
-	return checkAffected(res)
+	defer tx.Rollback()
+
+	if _, err := tx.Exec(`DELETE FROM users WHERE student_id = ? AND role = 'client'`, id); err != nil {
+		return err
+	}
+	res, err := tx.Exec(`DELETE FROM students WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	if err := checkAffected(res); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
