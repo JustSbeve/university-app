@@ -14,27 +14,33 @@ func main() {
 	}
 	defer conn.Close()
 
-	repo := &models.ClassroomRepo{DB: conn}
+	repo := &models.StudentRepo{DB: conn}
 
-	c := &models.Classroom{Number: "101", Building: "Главный", Capacity: 60, Type: "лекционная"}
-	if err := repo.Create(c); err != nil {
+	s := &models.Student{FullName: "Иванов Иван Иванович", GroupName: "ЦИС-21", Email: "ivanov@example.com"}
+	if err := repo.Create(s); err != nil {
 		log.Fatal("create: ", err)
 	}
-	log.Println("создана аудитория, id =", c.ID)
+	log.Println("создан студент, id =", s.ID)
 
-	c.Capacity = 80
-	if err := repo.Update(c); err != nil {
+	s.GroupName = "ЦИС-22"
+	if err := repo.Update(s); err != nil {
 		log.Fatal("update: ", err)
 	}
+
+	got, err := repo.Get(s.ID)
+	if err != nil {
+		log.Fatal("get: ", err)
+	}
+	log.Printf("получен: %+v", *got)
 
 	list, err := repo.List()
 	if err != nil {
 		log.Fatal("list: ", err)
 	}
-	log.Printf("всего аудиторий: %d, первая: %+v", len(list), list[0])
+	log.Println("всего студентов:", len(list))
 
-	if err := repo.Delete(c.ID); err != nil {
+	if err := repo.Delete(s.ID); err != nil {
 		log.Fatal("delete: ", err)
 	}
-	log.Println("удалена, CRUD работает")
+	log.Println("удалён, CRUD студентов работает")
 }
