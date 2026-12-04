@@ -1,11 +1,17 @@
 package main
 
 import (
+	"embed"
+	"io/fs"
 	"log"
+	"net/http"
 
 	"university-app/internal/db"
-	"university-app/internal/models"
+	"university-app/internal/handlers"
 )
+
+//go:embed templates static
+var content embed.FS
 
 func main() {
 	conn, err := db.Open("university.db")
@@ -14,33 +20,17 @@ func main() {
 	}
 	defer conn.Close()
 
-	repo := &models.StudentRepo{DB: conn}
-
-	s := &models.Student{FullName: "Иванов Иван Иванович", GroupName: "ЦИС-21", Email: "ivanov@example.com"}
-	if err := repo.Create(s); err != nil {
-		log.Fatal("create: ", err)
-	}
-	log.Println("создан студент, id =", s.ID)
-
-	s.GroupName = "ЦИС-22"
-	if err := repo.Update(s); err != nil {
-		log.Fatal("update: ", err)
-	}
-
-	got, err := repo.Get(s.ID)
+	app, err := handlers.New(conn, content)
 	if err != nil {
-		log.Fatal("get: ", err)
+		log.Fatal("шаблоны: ", err)
 	}
-	log.Printf("получен: %+v", *got)
 
-	list, err := repo.List()
+	staticFS, err := fs.Sub(content, "static")
 	if err != nil {
-		log.Fatal("list: ", err)
+		log.Fatal(err)
 	}
-	log.Println("всего студентов:", len(list))
 
-	if err := repo.Delete(s.ID); err != nil {
-		log.Fatal("delete: ", err)
-	}
-	log.Println("удалён, CRUD студентов работает")
+	addr := ":8080"
+	log.Println("сервер запущен: http://localhost" + addr)
+	log.Fatal(http.ListenAndServe(addr, app.Routes(staticFS)))
 }

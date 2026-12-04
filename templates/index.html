@@ -1,0 +1,17 @@
+{{define "title"}}Главная{{end}}
+
+{{define "content"}}
+<h1>Расписание лекций</h1>
+<p>Система учёта студентов, аудиторий и записи на лекции.</p>
+
+<div class="cards">
+    <div class="card">
+        <div class="num">{{.StudentsCount}}</div>
+        <div>студентов</div>
+    </div>
+    <div class="card">
+        <div class="num">{{.ClassroomsCount}}</div>
+        <div>аудиторий</div>
+    </div>
+</div>
+{{end}}
