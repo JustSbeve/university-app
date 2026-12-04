@@ -15,6 +15,7 @@
             {{if .User}}{{if eq .User.Role "client"}}<a href="/my">Моё расписание</a>{{end}}{{end}}           
             <span class="spacer"></span>
             {{if .User}}
+            <a href="/password">Сменить пароль</a>
             {{if eq .User.Role "admin"}}<a href="/admin">Админ-панель</a>{{end}}
                 <span class="who">{{.User.Login}} ({{.User.Role}})</span>
                 <form method="post" action="/logout" class="inline">

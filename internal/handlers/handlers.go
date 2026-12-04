@@ -31,7 +31,7 @@ func New(conn *sql.DB, tmplFS fs.FS) (*App, error) {
 		Lectures:   &models.LectureRepo{DB: conn},
 	}
 
-	for _, name := range []string{"index", "login", "register", "admin", "forbidden", "classrooms", "classroom_form", "students", "student_form", "lectures", "lecture_form", "my"} {
+	for _, name := range []string{"index", "login", "register", "admin", "forbidden", "classrooms", "classroom_form", "students", "student_form", "lectures", "lecture_form", "my", "password"} {
 		t, err := template.ParseFS(tmplFS, "templates/layout.html", "templates/"+name+".html")
 		if err != nil {
 			return nil, err
@@ -64,6 +64,7 @@ func (a *App) Routes(staticFS fs.FS) http.Handler {
 	mux.HandleFunc("/lectures/enroll", a.requireLogin(a.lectureEnroll))
 	mux.HandleFunc("/lectures/cancel", a.requireLogin(a.lectureCancel))
 	mux.HandleFunc("/my", a.requireLogin(a.myLectures))
+	mux.HandleFunc("/password", a.requireLogin(a.password))
 	return mux
 }
 

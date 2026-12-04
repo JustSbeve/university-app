@@ -14,4 +14,22 @@
         <div>аудиторий</div>
     </div>
 </div>
+
+<h2>Что можно сделать</h2>
+{{if .User}}
+    {{if eq .User.Role "admin"}}
+    <ul>
+        <li><a href="/admin/students">Управление студентами</a></li>
+        <li><a href="/admin/classrooms">Управление аудиториями</a></li>
+        <li><a href="/lectures">Расписание и создание лекций</a></li>
+    </ul>
+    {{else}}
+    <ul>
+        <li><a href="/lectures">Открыть расписание и записаться на лекцию</a></li>
+        <li><a href="/my">Моё расписание</a></li>
+    </ul>
+    {{end}}
+{{else}}
+<p><a href="/login">Войдите</a> или <a href="/register">зарегистрируйтесь</a>, чтобы увидеть расписание и записаться на лекции.</p>
+{{end}}
 {{end}}

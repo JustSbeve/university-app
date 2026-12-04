@@ -83,3 +83,10 @@ func (r *UserRepo) getOne(where string, arg any) (*User, error) {
 	}
 	return &u, nil
 }
+func (r *UserRepo) UpdatePassword(id int64, hash string) error {
+	res, err := r.DB.Exec(`UPDATE users SET password_hash = ? WHERE id = ?`, hash, id)
+	if err != nil {
+		return err
+	}
+	return checkAffected(res)
+}
